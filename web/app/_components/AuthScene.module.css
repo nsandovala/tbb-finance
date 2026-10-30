@@ -1,0 +1,111 @@
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--amon-bg);
+}
+
+/*
+ * The approved artwork lives on .bg. The source galactic diagonal flows from
+ * upper-left to lower-right, so we mirror the layer horizontally to place the
+ * brightest core on the right third, leaving the left in matte negative space
+ * for the headline. Only one theme image is downloaded via :root[data-theme].
+ */
+.bg {
+  position: absolute;
+  inset: -3%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) scaleX(-1);
+  transition: background-image 320ms ease-out;
+  will-change: transform;
+}
+
+:global(:root[data-theme="light"]) .bg,
+:global(:root[data-theme="auto"]) .bg {
+  background-image: url("/amon/fondosnowspace.png");
+}
+
+/*
+ * Space asset is pre-oriented (dark left, galaxy right), so no horizontal
+ * mirror — only the shared pointer parallax translate, matching Snow's
+ * hover depth cue.
+ */
+:global(:root[data-theme="dark"]) .bg {
+  background-image: url("/amon/fondospacediagonal.png");
+  background-position: center right;
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root[data-theme="auto"]) .bg {
+    background-image: url("/amon/fondospacediagonal.png");
+    background-position: center right;
+    transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
+  }
+}
+
+/*
+ * Readability wash on the left third only, biased to the current theme tone.
+ * Keeps the headline area calm without flattening the galactic texture.
+ */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--amon-bg) 42%, transparent) 0%,
+    color-mix(in oklab, var(--amon-bg) 14%, transparent) 32%,
+    transparent 55%
+  );
+}
+
+.comet {
+  position: absolute;
+  top: 6%;
+  right: 3%;
+  width: min(44vw, 640px);
+  height: min(52vh, 500px);
+  pointer-events: none;
+  opacity: 0.82;
+  animation: cometBreath 24s ease-in-out infinite;
+}
+
+.cometTail {
+  stroke-linecap: round;
+  fill: none;
+}
+
+@keyframes cometBreath {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@media (max-width: 834px) {
+  .comet {
+    width: 70vw;
+    height: 40vh;
+    top: 4%;
+    right: 2%;
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg {
+    transition: none;
+  }
+  .comet {
+    animation: none;
+    opacity: 0.65;
+  }
+}
